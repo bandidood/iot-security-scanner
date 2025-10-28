@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  scanner:
+    build: .
+    container_name: iot-security-scanner
+    network_mode: host
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./config:/app/config:ro
+    environment:
+      - SHODAN_API_KEY=${SHODAN_API_KEY}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///data/iot_scanner.db}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    privileged: false
+    restart: unless-stopped
+    
+  postgres:
+    image: postgres:15-alpine
+    container_name: iot-scanner-db
+    environment:
+      - POSTGRES_DB=iot_scanner
+      - POSTGRES_USER=scanner
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-changeme}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scanner"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

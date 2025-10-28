@@ -1,0 +1,107 @@
+# IoT Security Scanner Configuration
+
+scan_defaults:
+  # Default ports to scan for IoT devices
+  ports: "22,23,80,443,554,1883,5683,8000,8080,8883,9100"
+  
+  # Scan timeout in seconds
+  timeout: 300
+  
+  # Nmap arguments
+  arguments: "-sV -O --osscan-guess"
+  
+  # Maximum concurrent scans
+  max_concurrent: 5
+
+# Device identification signatures
+device_signatures:
+  camera:
+    ports: [554, 8000, 8080, 8554]
+    keywords: ["camera", "ipcam", "webcam", "dvr", "nvr", "hikvision", "dahua", "axis"]
+    services: ["rtsp", "http"]
+    
+  smart_plug:
+    ports: [9999, 55443]
+    keywords: ["plug", "switch", "outlet", "tp-link", "wemo", "smartthings"]
+    services: ["upnp"]
+    
+  thermostat:
+    ports: [80, 443, 8080]
+    keywords: ["thermostat", "nest", "ecobee", "honeywell", "tado"]
+    services: ["http", "https"]
+    
+  router:
+    ports: [22, 23, 80, 443, 8080]
+    keywords: ["router", "gateway", "access point", "netgear", "cisco", "ubiquiti"]
+    services: ["ssh", "telnet", "http", "https"]
+    
+  sensor:
+    ports: [1883, 5683, 8883]
+    keywords: ["sensor", "arduino", "raspberry", "esp8266", "esp32", "zigbee"]
+    services: ["mqtt", "coap"]
+    
+  printer:
+    ports: [515, 631, 9100]
+    keywords: ["printer", "print server", "hp", "canon", "epson"]
+    services: ["lpd", "ipp", "jetdirect"]
+
+# Security policies
+security_policies:
+  # Protocols considered insecure
+  insecure_protocols:
+    - telnet
+    - ftp
+    - http
+    
+  # High-risk ports
+  high_risk_ports:
+    - 23   # Telnet
+    - 21   # FTP
+    - 445  # SMB
+    
+  # Vulnerability severity thresholds
+  severity_thresholds:
+    critical:
+      cvss_min: 9.0
+      action: "immediate_attention"
+    high:
+      cvss_min: 7.0
+      action: "urgent_remediation"
+    medium:
+      cvss_min: 4.0
+      action: "scheduled_remediation"
+    low:
+      cvss_min: 0.1
+      action: "monitor"
+
+# Reporting configuration
+reporting:
+  include_sections:
+    - executive_summary
+    - device_inventory
+    - vulnerability_assessment
+    - risk_analysis
+    - remediation_recommendations
+    
+  formats:
+    - text
+    - json
+    - pdf
+    
+  # Output directories
+  output_dir: "reports"
+  
+# Shodan API configuration
+shodan:
+  # Rate limiting (requests per minute)
+  rate_limit: 1
+  
+  # Enable enrichment by default
+  auto_enrich: false
+  
+  # Search queries for common IoT devices
+  search_queries:
+    - "product:webcam"
+    - "product:router"
+    - "port:1883"  # MQTT
+    - "port:5683"  # CoAP
